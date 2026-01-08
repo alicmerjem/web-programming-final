@@ -23,6 +23,7 @@ Flight::route('GET /employees/performance', function () {
      * This endpoint should return output in JSON format
      * 10 points
      */
+    Flight::json(Flight::examService()->employees_performance_report());
 });
 
 Flight::route('DELETE /employee/delete/@employee_id', function ($employee_id) {
@@ -32,6 +33,8 @@ Flight::route('DELETE /employee/delete/@employee_id', function ($employee_id) {
      * `message` property that indicates that process went successfully.
      * 5 points
      */
+    Flight::examService()->delete_employee($employee_id);
+    Flight::json(['message' => "Employee deleted successfully"]);
 });
 
 Flight::route('PUT /employee/edit/@employee_id', function ($employee_id) {
@@ -45,6 +48,20 @@ Flight::route('PUT /employee/edit/@employee_id', function ($employee_id) {
      * This endpoint should return the edited customer in JSON format
      * 10 points
      */
+    $data = Flight::request()->data->getData(); 
+    try {
+        Flight::examService()->edit_employee($employee_id, $data); 
+
+        Flight::json([
+            'message' => "Employee edited successfully",
+            'data' => Flight::examService()->get_employee($employee_id)
+        ]);
+    } catch (Exception $e) {
+        Flight::json([
+            'message' => "Failed to edit employee" . $e->getMessage(),
+            'data' => null
+        ]);
+    }
 });
 
 Flight::route('GET /orders/report', function () {
@@ -61,6 +78,7 @@ Flight::route('GET /orders/report', function () {
      * This endpoint should return output in JSON format
      * 10 points
      */
+    Flight::json(Flight::examService()->get_orders_report());
 });
 
 Flight::route('GET /order/details/@order_id', function ($order_id) {
@@ -74,4 +92,5 @@ Flight::route('GET /order/details/@order_id', function ($order_id) {
      * This endpoint should return output in JSON format
      * 10 points
      */
+    Flight::json(Flight::examService()->get_order_details($order_id));
 });
