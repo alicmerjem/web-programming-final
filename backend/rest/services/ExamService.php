@@ -8,6 +8,11 @@ class ExamService {
         $this->dao = new ExamDao();
     }
 
+    // helper method
+    public function get_employee($employee_id) {
+        return $this->dao->get_employee($employee_id);
+    }
+
     /** TODO
     * Implement service method used to get employees performance report
     */

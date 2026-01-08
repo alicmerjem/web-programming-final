@@ -128,7 +128,7 @@ class ExamDao
   public function get_order_details($order_id) {
     return $this->query("SELECT p.productName as product_name, 
                                 od.quantityOrdered as quantity,
-                                od.priceEach as price_each,
+                                od.priceEach as price_each
                         FROM orderdetails od
                         JOIN products p ON p.productCode = od.productCode
                         WHERE od.orderNumber = :orderNumber", ['orderNumber'=>$order_id]);
