@@ -8,6 +8,8 @@ Flight::route('GET /connection-check', function () {
      * This endpoint is just for students who want to test connection, it is not graded
      * and students who do not want to test connection in this way does not have to implement it.
      */
+    new ExamDao();
+    echo "Check your php error log or network tab. If no 500 error, everything is probably fine.";
 });
 
 Flight::route('GET /employees/performance', function () {
@@ -49,8 +51,16 @@ Flight::route('PUT /employee/edit/@employee_id', function ($employee_id) {
      * 10 points
      */
     $data = Flight::request()->data->getData(); 
+
+    if (empty($data)) {
+        parse_str(Flight::request()->getBody(), $data);
+    }
+
     try {
         Flight::examService()->edit_employee($employee_id, $data); 
+
+        // fetch the updated employee to send back to frontend
+        $updated_employee = Flight::examService()->get_employee($employee_id);
 
         Flight::json([
             'message' => "Employee edited successfully",
@@ -78,7 +88,13 @@ Flight::route('GET /orders/report', function () {
      * This endpoint should return output in JSON format
      * 10 points
      */
-    Flight::json(Flight::examService()->get_orders_report());
+    $data = Flight::examService()->get_orders_report();
+
+    foreach($data as &$order) {
+        $order['details'] = '<button type="button" class="btn btn-success" onclick="OrdersService.show_details(' . $order['order_number'] . ')">Details</button>';
+    }
+
+    Flight::json($data);
 });
 
 Flight::route('GET /order/details/@order_id', function ($order_id) {

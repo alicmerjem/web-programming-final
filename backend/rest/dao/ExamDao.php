@@ -29,9 +29,10 @@ class ExamDao
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
       );
 
-      echo "Connected successfully";
+      // echo "Connected successfully";
     } catch (PDOException $e) {
-      echo "Connemployees_performance_reportection failed: " . $e->getMessage();
+      // echo "Connemployees_performance_reportection failed: " . $e->getMessage();
+      error_log("Connection failed: ", $e->getMessage());
     }
   }
 
@@ -96,7 +97,7 @@ class ExamDao
    */
 
   public function get_employee($employee_id) {
-    return $this->query("SELECT e.firstName as first_name,
+    return $this->query_unique("SELECT e.firstName as first_name,
                                 e.lastName as last_name,
                                 e.email
                         FROM employees e 
@@ -106,19 +107,12 @@ class ExamDao
   /** TODO
    * Implement DAO method used to get orders report
    */
-  public function get_orders_report() {
-    return $this->query("SELECT GROUP_CONCAT(
-                                  CONCAT('<tr>',
-                                         '<td>', p.productName, '</td>',
-                                         '<td>', od.quantityOrdered, '</td>',
-                                         '<td>', od.priceEach, '</td></tr>')
-                                  SEPARATOR ''
-                                ) AS details,
-                                o.orderNumber as order_number,
+public function get_orders_report() {
+    // We return total_amount as a number. Frontend will handle BAM formatting.
+    return $this->query("SELECT o.orderNumber as order_number,
                                 SUM(od.priceEach * od.quantityOrdered) as total_amount
                          FROM orders o
                          JOIN orderdetails od ON od.orderNumber = o.orderNumber
-                         JOIN products p ON p.productCode = od.productCode
                          GROUP BY o.orderNumber", []);
   }
 
